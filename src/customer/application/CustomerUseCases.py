@@ -5,6 +5,7 @@ from src.customer.application.dto.customer_create_request import CustomerCreateR
 from src.customer.application.dto.customer_plan_response import CustomerPlanResponse
 from src.customer.application.dto.customer_response import CustomerResponse
 from src.customer.application.dto.subscribe_customer_plan_request import SubscribeCustomerPlanRequest
+from src.customer.application.errorHandler.CustomerEmailAlreadyExistsException import CustomerEmailAlreadyExistsException
 from src.customer.application.errorHandler.PlanNotFoundException import PlanNotFoundException
 from src.customer.application.mapper import CustomerMapper, CustomerPlanMapper
 from src.customer.application.ports.output.plan_lookup_output_port import PlanLookupOutputPort
@@ -21,11 +22,16 @@ class CustomerUseCases:
         self.plan_lookup_port = plan_lookup_port
 
     def create_customer(self, customer_data: CustomerCreateRequest) -> CustomerResponse:
-        customer = CustomerMapper.request_to_domain(customer_data)
-        
-        customer_updated = self.customer_repository.save(customer)
 
-        return CustomerMapper.domain_to_response(customer_updated)
+        customer = CustomerMapper.request_to_domain(customer_data)
+        try:
+            self._validate_unique_email(customer.email)
+            customer_updated = self.customer_repository.save(customer)
+            
+            return CustomerMapper.domain_to_response(customer_updated)
+        except CustomerEmailAlreadyExistsException as e:
+            raise ValueError(str(e))
+    
 
     def get_customers(self) -> list[CustomerResponse]:
         customers = self.customer_repository.get()
@@ -47,11 +53,18 @@ class CustomerUseCases:
     def update_customer(self, id: str, customer_data: CustomerCreateRequest) -> CustomerResponse:
         customer = CustomerMapper.request_to_domain(customer_data)
         customer.id = id
-        customer_updated = self.customer_repository.update(customer)
+        try:
+            self._validate_unique_email(customer.email)
 
-        if not customer_updated:
-            raise ValueError(f"Customer with id {id} not found")
-        return CustomerMapper.domain_to_response(customer_updated)
+            customer_updated = self.customer_repository.update(customer)
+            if not customer_updated:
+                raise ValueError(f"Customer with id {id} not found")
+            return CustomerMapper.domain_to_response(customer_updated)
+        except CustomerEmailAlreadyExistsException as e:
+            raise ValueError(str(e))
+
+
+        
 
     def subscribe_customer_to_plan(self, subscription_data: SubscribeCustomerPlanRequest) -> CustomerPlanResponse:
         customer = self.customer_repository.get_by_id(subscription_data.customer_id)
@@ -105,3 +118,10 @@ class CustomerUseCases:
                 subscription_update
             )
         )
+
+    def _validate_unique_email(self, email: str) -> None:
+        query_result = self.customer_repository.filter_by_criteria([
+            Filter(field="email", operator=CompareOperator.EQUAL, value=email)
+        ])
+        if query_result:
+            raise CustomerEmailAlreadyExistsException(email)

@@ -1,6 +1,7 @@
 from typing import Annotated
 from http import HTTPStatus as HttpStatus
 from fastapi import Depends, HTTPException, APIRouter, Query
+from pydantic.v1 import ValidationError
 
 from src.core.dependencies import get_customer_use_cases
 from src.customer.application.CustomerUseCases import CustomerUseCases
@@ -8,6 +9,7 @@ from src.customer.application.dto.customer_create_request import CustomerCreateR
 from src.customer.application.dto.customer_plan_response import CustomerPlanResponse
 from src.customer.application.dto.customer_response import CustomerResponse
 from src.customer.application.dto.subscribe_customer_plan_request import SubscribeCustomerPlanRequest
+from src.customer.application.errorHandler.CustomerEmailAlreadyExistsException import CustomerEmailAlreadyExistsException
 from src.customer.application.errorHandler.PlanNotFoundException import PlanNotFoundException
 from src.customer.domain.model.CustomerPlan import CustomerPlanStatus
 
@@ -16,8 +18,15 @@ router = APIRouter()
 CustomerUseCasesDep = Annotated[CustomerUseCases, Depends(get_customer_use_cases)]
 @router.post('/customers', response_model=CustomerResponse, tags=["customer"])
 async def create_customer(customer: CustomerCreateRequest, customer_use_cases: CustomerUseCasesDep):
-    customer_validated = CustomerCreateRequest.model_validate(customer.model_dump())
-    return customer_use_cases.create_customer(customer_validated)
+    try:
+        customer_validated = CustomerCreateRequest.model_validate(customer.model_dump())
+        return customer_use_cases.create_customer(customer_validated)
+    except CustomerEmailAlreadyExistsException as e:
+        raise HTTPException(status_code=HttpStatus.CONFLICT, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=HttpStatus.BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=HttpStatus.INTERNAL_SERVER_ERROR, detail=str(e))
 
 @router.get('/customers', response_model=list[CustomerResponse], tags=["customer"])
 async def get_customers(customer_use_cases: CustomerUseCasesDep):
@@ -45,6 +54,12 @@ async def update_customer(id: str, customer: CustomerCreateRequest, customer_use
         return customer_use_cases.update_customer(id, customer_validated)
     except ValueError as e:
         raise HTTPException(status_code=HttpStatus.NOT_FOUND, detail=str(e))
+    except CustomerEmailAlreadyExistsException as e:
+        raise HTTPException(status_code=HttpStatus.CONFLICT, detail=str(e))
+    except ValidationError as e:
+        raise HTTPException(status_code=HttpStatus.BAD_REQUEST, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=HttpStatus.INTERNAL_SERVER_ERROR, detail=str(e))
 
 @router.post('/customers/{customer_id}/plans/{plan_id}', status_code=HttpStatus.CREATED, tags=["customer"])
 async def subscribe_to_plan(customer_id: str, plan_id: str, customer_use_cases: CustomerUseCasesDep):

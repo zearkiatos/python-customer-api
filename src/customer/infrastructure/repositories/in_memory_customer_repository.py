@@ -63,3 +63,13 @@ class InMemoryCustomerRepository(CustomerRepository):
             if customer_plan.customer_id == customer_id and customer_plan.plan_id == plan_id:
                 self.customer_plans[i].state = state
                 return self.customer_plans[i]
+
+    def filter_by_criteria(self, filters: list[Filter]) -> list[Customer] | None:
+        customers = self.customers
+        for criterion in filters:
+            expected = criterion.value
+            if criterion.operator == CompareOperator.EQUAL:
+                customers = [customer for customer in customers if getattr(customer, criterion.field) == expected]
+            elif criterion.operator == CompareOperator.NOT_EQUAL:
+                customers = [customer for customer in customers if getattr(customer, criterion.field) != expected]
+        return list(customers) if customers else None

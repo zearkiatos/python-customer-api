@@ -31,3 +31,6 @@ class CustomerRepository(Protocol):
 
     def update_subscription_state(self, customer_id: str, plan_id: str, state: CustomerPlanStatus) -> CustomerPlan:
         ...
+
+    def filter_by_criteria(self, filters: list[Filter]) -> list[Customer] | None:
+        ...

@@ -148,3 +148,13 @@ class SqliteCustomerRepository(CustomerRepository):
         self.session.commit()
         self.session.refresh(subscription)
         return self._to_plan_domain(subscription)
+
+    def filter_by_criteria(self, filters: list[Filter]) -> list[Customer] | None:
+        query = select(CustomerTable)
+        for filter in filters:
+            if filter.operator == CompareOperator.EQUAL:
+                query = query.where(getattr(CustomerTable, filter.field) == filter.value)
+            elif filter.operator == CompareOperator.NOT_EQUAL:
+                query = query.where(getattr(CustomerTable, filter.field) != filter.value)
+        customers = self.session.exec(query).all()
+        return [self._to_domain(customer) for customer in customers] if customers else None
