@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from http import HTTPStatus
 from typing import Annotated
 
+from fastapi.params import Query
 from fastapi.responses import JSONResponse
 from src.transaction.application.dto.transaction_response import TransactionResponse
 from src.core.dependencies import get_transaction_use_cases
@@ -27,6 +28,6 @@ async def create_transaction(transaction: TransactionRequest,transaction_use_cas
         )
     
 
-@router.get('/transactions', response_model=list[TransactionResponse], tags=["transaction"])
-async def get_transactions(transaction_use_cases: TransactionUseCasesDependency):
-    return transaction_use_cases.get_transactions()
+@router.get('/transactions', tags=["transaction"])
+async def get_transactions(transaction_use_cases: TransactionUseCasesDependency, skip: int = Query(0, description="Number of records to skip"), limit: int = Query(10, description="Maximum number of records to return")):
+    return transaction_use_cases.get_transactions(skip=skip, limit=limit)

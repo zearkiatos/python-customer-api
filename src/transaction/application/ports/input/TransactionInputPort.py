@@ -10,5 +10,5 @@ class TransactionInputPort(Protocol):
     def get_transaction(self, transaction_id: str) -> TransactionResponse:
         ...
 
-    def get_transactions(self) -> list[TransactionResponse]:
+    def get_transactions(self, skip: int, limit: int) -> list[TransactionResponse]:
         ...

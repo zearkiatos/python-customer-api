@@ -1,5 +1,7 @@
 from typing import Protocol
+
 from src.transaction.domain.model.Transaction import Transaction
+from src.shared.utils.criterial.Criteria import Criteria
 
 class TransactionRepository(Protocol):
     def get(self)-> list[Transaction]:
@@ -15,4 +17,7 @@ class TransactionRepository(Protocol):
         ...
 
     def update(self, id: int, transaction: Transaction) -> Transaction | None:
+        ...
+
+    def filter_by_criteria(self, criteria: Criteria) -> list[Transaction] | None:
         ...

@@ -1,3 +1,4 @@
+from src.shared.utils.criterial.Criteria import Criteria
 from src.transaction.domain.model.Transaction import Transaction
 from src.transaction.domain.repositories.transaction_repository import TransactionRepository
 
@@ -27,3 +28,15 @@ class InMemoryTransactionRepository(TransactionRepository):
                 self.transactions[i] = transaction
                 return transaction
         return None
+
+    def filter_by_criteria(self, criteria: Criteria) -> list[Transaction] | None:
+        filtered_transactions = self.transactions
+
+        if criteria.has_limit():
+            filtered_transactions = filtered_transactions[:criteria.limit]
+
+        if criteria.has_offset():
+            filtered_transactions = filtered_transactions[criteria.offset:]
+
+        return filtered_transactions if filtered_transactions else []
+        

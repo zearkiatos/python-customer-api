@@ -1,4 +1,5 @@
 
+from src.shared.utils.criterial.Criteria import Criteria
 from uuid import uuid4
 from sqlmodel import Relationship, SQLModel, Session, Field, select
 from src.transaction.domain.model.Transaction import Transaction
@@ -69,3 +70,15 @@ class SqliteTransactionRepository(TransactionRepository):
         self.session.commit()
         self.session.refresh(transaction_table)
         return self._to_domain(transaction_table)
+
+    def filter_by_criteria(self, criteria: Criteria) -> list[Transaction] | None:
+        query = select(TransactionTable)
+
+        if criteria.has_limit():
+            query = query.limit(criteria.limit)
+
+        if criteria.has_offset():
+            query = query.offset(criteria.offset)
+
+        transactions = self.session.exec(query).all()
+        return [self._to_domain(t) for t in transactions] if transactions else []

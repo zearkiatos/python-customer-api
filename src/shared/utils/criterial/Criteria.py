@@ -17,6 +17,12 @@ class Criteria:
     def plain_filters(self) -> list[Filter]:
         return self.filters
 
+    def has_limit(self):
+        return self.limit is not None
+
+    def has_offset(self):
+        return self.offset is not None
+
     def to_dict(self):
         return {
             "limit": self.limit,

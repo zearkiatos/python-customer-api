@@ -1,3 +1,4 @@
+from src.shared.utils.criterial.Criteria import Criteria
 from src.transaction.application.dto.transaction_response import TransactionResponse
 from src.transaction.application.errorHandler.customer_not_found_exception import CustomerNotFoundException
 from src.transaction.application.dto.transaction_request import TransactionRequest
@@ -26,6 +27,12 @@ class TransactionUseCases:
             raise ValueError(f"Transaction with id {transaction_id} not found")
         return TransactionMapper.domain_to_response(transaction)
 
-    def get_transactions(self) -> list[TransactionResponse]:
-        transactions = self.transaction_repository.get()
-        return [TransactionMapper.domain_to_response(t) for t in transactions]
+    def get_transactions(self, skip, limit) -> list[TransactionResponse]:
+        criteria = Criteria(limit=limit, offset=skip, sort="", filters=[])
+        transactions = self.transaction_repository.filter_by_criteria(criteria)
+        pages = skip // limit + 1 if limit > 0 else 1
+        page_info = {
+            "pages": pages,
+            "count": len(transactions)
+        }
+        return {**page_info, "transactions": [TransactionMapper.domain_to_response(t) for t in transactions]}
