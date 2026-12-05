@@ -45,3 +45,4 @@ websockets==15.0.1
 sqlmodel==0.0.22
 python-dotenv==1.2.1
 pytest==9.2.0
+faker==40.69.0

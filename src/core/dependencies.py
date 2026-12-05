@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 from typing import Annotated, Iterator
 from fastapi import Depends
-from sqlmodel import Session, create_engine
+from sqlmodel import SQLModel, Session, create_engine
 from src.customer.application.CustomerUseCases import CustomerUseCases
 from src.customer.domain.repositories.customer_repository import CustomerRepository
 from src.customer.infrastructure.adapters.plan_lookup_adapter import PlanLookupAdapter
@@ -36,6 +36,9 @@ def get_session() -> Iterator[Session | None]:
     
     with Session(get_engine()) as session:
         yield session
+
+    if config.ENVIRONMENT == "test" and config.DEPENDENCY_DATABASE_TYPE == "sqlite":
+        SQLModel.metadata.drop_all(get_engine())
 
 @lru_cache
 def _in_memory_customer_repository() -> InMemoryCustomerRepository:
