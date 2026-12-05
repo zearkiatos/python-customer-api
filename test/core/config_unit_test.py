@@ -9,10 +9,23 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / 'src'))
 
 @pytest.fixture(autouse=True)
 def reset_config_module():
-    for module_name in list(sys.modules.keys()):
-        if 'src.core.config' in module_name or module_name == 'src.core':
-            del sys.modules[module_name]
-    yield
+    import src.core as core
+
+    missing = object()
+    original_module = sys.modules.pop("src.core.config", missing)
+    original_attribute = core.__dict__.pop("config", missing)
+
+    try:
+        yield
+    finally:
+        sys.modules.pop("src.core.config", None)
+        if original_module is not missing:
+            sys.modules["src.core.config"] = original_module
+
+        if original_attribute is missing:
+            core.__dict__.pop("config", None)
+        else:
+            core.config = original_attribute
 
 
 class TestConfigEnvironmentDetection:
