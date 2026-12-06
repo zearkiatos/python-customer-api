@@ -15,12 +15,13 @@ tests:
     - make tests
 
 build:docker:
-  image: docker:latest
+  image: docker:27.5.1
   variables:
-    DOCKER_DRIVER: overlay
-    CRYPTOGRAPHY_DONT_BUILD_RUST: 1
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   services:
-  - docker:dind
+    - name: docker:27.5.1-dind
+      alias: docker
   stage: docker-build
   environment: staging
   cache:
