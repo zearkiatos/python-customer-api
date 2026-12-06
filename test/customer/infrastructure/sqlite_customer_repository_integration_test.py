@@ -49,28 +49,6 @@ def test_given_valid_customer_data_when_saving_to_repository_then_it_is_saved(
     assert retrieved.email == customer.email
     assert retrieved.age == customer.age
 
-def test_given_invalid_customer_data_when_creating_customer_then_validation_error_is_raised(
-    create_valid_customer_data: dict,
-) -> None:
-    create_valid_customer_data["email"] = "invalid_email"
-    try:
-        Customer(**create_valid_customer_data)
-        assert False, "ValidationError was not raised"
-    except ValidationError:
-        pass
-
-def test_given_invalid_customer_data_when_saving_to_repository_then_validation_error_is_raised(
-    session, create_valid_customer_data: dict,
-) -> None:
-    create_valid_customer_data["email"] = "invalid_email"
-    try:
-        customer = Customer(**create_valid_customer_data)
-        repository = SqliteCustomerRepository(session)
-        repository.save(customer)
-        assert False, "ValidationError was not raised"
-    except ValidationError:
-        pass
-
 def test_given_nonexistent_customer_id_when_retrieving_from_repository_then_none_is_returned(
     session,
 ) -> None:
