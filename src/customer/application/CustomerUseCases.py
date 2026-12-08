@@ -41,13 +41,13 @@ class CustomerUseCases:
         customer = self.customer_repository.get_by_id(id)
 
         if not customer:
-            raise ValueError(f"Customer with id {id} not found")
+            raise Exception(f"Customer with id {id} not found")
         return CustomerMapper.domain_to_response(customer)
 
     def delete_customer(self, id: str) -> None:
         customer = self.customer_repository.get_by_id(id)
         if not customer:
-            raise ValueError(f"Customer with id {id} not found")
+            raise Exception(f"Customer with id {id} not found")
         self.customer_repository.delete(id)
 
     def update_customer(self, id: str, customer_data: CustomerCreateRequest) -> CustomerResponse:

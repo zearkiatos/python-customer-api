@@ -16,7 +16,7 @@ from src.customer.domain.model.CustomerPlan import CustomerPlanStatus
 router = APIRouter()
 
 CustomerUseCasesDep = Annotated[CustomerUseCases, Depends(get_customer_use_cases)]
-@router.post('/customers', response_model=CustomerResponse, tags=["customer"])
+@router.post('/customers', response_model=CustomerResponse, tags=["customer"], status_code=HttpStatus.CREATED)
 async def create_customer(customer: CustomerCreateRequest, customer_use_cases: CustomerUseCasesDep):
     try:
         customer_validated = CustomerCreateRequest.model_validate(customer.model_dump())
@@ -36,7 +36,7 @@ async def get_customers(customer_use_cases: CustomerUseCasesDep):
 async def get_customer(id: str, customer_use_cases: CustomerUseCasesDep):
     try:
         return customer_use_cases.get_customer_by_id(id)
-    except ValueError as e:
+    except Exception as e:
         raise HTTPException(status_code=HttpStatus.NOT_FOUND, detail=str(e))
 
 @router.delete('/customers/{id}', tags=["customer"])
@@ -44,7 +44,7 @@ async def delete_customer(id: str, customer_use_cases: CustomerUseCasesDep):
     try:
         customer_use_cases.delete_customer(id)
         return {"message": f"Customer with id {id} deleted successfully"}
-    except ValueError as e:
+    except Exception as e:
         raise HTTPException(status_code=HttpStatus.NOT_FOUND, detail=str(e))
 
 @router.patch('/customers/{id}', status_code=HttpStatus.CREATED, tags=["customer"])
