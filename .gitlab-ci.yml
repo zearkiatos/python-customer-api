@@ -1,0 +1,38 @@
+image: python:3.13-alpine
+
+stages:
+  - tests
+  - docker-build
+
+tests:
+  stage: tests
+  before_script:
+    - apk add --no-cache make
+  script:
+    - echo "Install dependencies 📦"
+    - make install
+    - echo "Running tests 🧪"
+    - make tests
+
+build:docker:
+  image: docker:27.5.1
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  stage: docker-build
+  environment: staging
+  cache:
+    paths:
+      - node_modules/
+  dependencies:
+    - tests
+  script:
+    - echo "Build docker 🐳"
+    - docker build . -t=python-customer-api:build-${CI_PIPELINE_IID}
+  artifacts:
+    expire_in: 1hr
+    paths:
+      - build
