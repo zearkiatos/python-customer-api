@@ -1,6 +1,7 @@
 from typing import Annotated
 from http import HTTPStatus as HttpStatus
 from fastapi import Depends, HTTPException, APIRouter, Query
+from fastapi.security import HTTPBasicCredentials
 from pydantic.v1 import ValidationError
 
 from src.core.dependencies import get_customer_use_cases
@@ -14,6 +15,7 @@ from src.customer.application.errorHandler.PlanNotFoundException import PlanNotF
 from src.customer.domain.model.CustomerPlan import CustomerPlanStatus
 
 router = APIRouter()
+
 
 CustomerUseCasesDep = Annotated[CustomerUseCases, Depends(get_customer_use_cases)]
 @router.post('/customers', response_model=CustomerResponse, tags=["customer"], status_code=HttpStatus.CREATED)

@@ -15,3 +15,5 @@ class Config:
     ENVIRONMENT = environment
     DATABASE_NAME=os.getenv('DATABASE_NAME')
     DEPENDENCY_DATABASE_TYPE=os.getenv('DEPENDENCY_DATABASE_TYPE')
+    USERNAME=os.getenv('USERNAME')
+    PASSWORD=os.getenv('PASSWORD')
