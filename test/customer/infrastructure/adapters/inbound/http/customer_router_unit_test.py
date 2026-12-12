@@ -58,7 +58,7 @@ def test_given_a_customer_when_request_then_it_should_return_bad_request():
             "age": Faker().random_int(min=18, max=99)
         }
     )
-    assert response.status_code == HttpStatus.UNPROCESSABLE_CONTENT
+    assert response.status_code == HttpStatus.UNPROCESSABLE_ENTITY
 
 
 def test_given_a_customer_when_the_email_already_exists_then_it_should_return_conflict():
@@ -238,7 +238,7 @@ def test_given_a_customer_when_it_is_updated_with_invalid_data_then_it_should_re
     }
     client = TestClient(app)
     response = client.patch(f"/customers/{fake_id}", json=fake_request)
-    assert response.status_code == HttpStatus.UNPROCESSABLE_CONTENT
+    assert response.status_code == HttpStatus.UNPROCESSABLE_ENTITY
     assert "detail" in response.json()
 
 def test_given_a_customer_when_they_request_a_plan_then_it_should_return_the_plan():
@@ -375,7 +375,7 @@ def test_given_a_customer_when_they_request_plans_by_status_for_a_nonexistent_st
     
     response = client.get(f"/customers/{fake_customer_id}/plans/status?status={str.lower(fake_status)}")
     
-    assert response.status_code == HttpStatus.UNPROCESSABLE_CONTENT
+    assert response.status_code == HttpStatus.UNPROCESSABLE_ENTITY
 
 def test_given_a_customer_when_they_want_to_update_their_plan_then_it_should_return_the_updated_plan():
     use_cases = create_autospec(CustomerUseCases, instance=True)
